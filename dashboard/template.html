@@ -1,0 +1,105 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>KEPLER / Mission Control — NeuralByAli</title>
+<style>
+*{box-sizing:border-box}body{background:#080d11;color:#edf3f5;margin:0;font:14px Arial,sans-serif;--mint:#64efcd;--amber:#ffb550;--line:#293841;--muted:#9bafb9}header,.row,nav,.tools,.brand,.stats{display:flex;align-items:center;gap:12px}header,.row,nav,.stats{justify-content:space-between}header{background:#10181d;border-bottom:1px solid var(--line);padding:13px 3vw}main{max-width:1540px;margin:auto;padding:0 3vw}
+.brand{font-size:17px;letter-spacing:2px;font-weight:750}.brand span{color:#84959d;font-weight:400;font-size:12px}small,button,select,.mono,footer,.log{font:12px 'Courier New',monospace}small,footer{color:var(--muted);letter-spacing:1px;font-size:11px}small{text-transform:uppercase}.mint{color:var(--mint)}.amber{color:var(--amber)}.led{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px;margin-right:6px}nav{margin:18px 0;flex-wrap:wrap}h1{margin:4px 0 0;font-size:clamp(24px,2.3vw,35px);letter-spacing:-1px}button,select{background:#131e24;color:#e9f0f4;border:1px solid #364750;border-radius:4px;padding:10px;cursor:pointer;font-size:13px}button:hover,select:hover{border-color:var(--mint)}#play{background:var(--mint);border-color:var(--mint);color:#051815;font-weight:bold;min-width:83px}.tools{gap:6px;flex-wrap:wrap}section{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}article{border:1px solid var(--line);background:#0d151b;border-radius:6px;overflow:hidden;min-width:0}article>.row:first-child{background:#121d23;padding:12px 15px;border-bottom:1px solid var(--line);min-height:43px}h2{font-size:12px;letter-spacing:1.3px;margin:0;text-transform:uppercase}h2 i{font:12px monospace;color:#77a2af;margin-right:8px}canvas{width:100%;display:block}.wide{grid-column:span 2}#scope,#trace{height:260px}#raw,#heat{height:122px}.stats{padding:12px 16px;border-top:1px solid var(--line)}.stats b{display:block;margin-top:4px;font:600 17px monospace}#mode{padding:4px 8px;font-size:11px}.inner{padding:14px 16px}.muted,p{color:var(--muted);font-size:13px;line-height:1.45;margin:0}.log{line-height:1.7;color:#c2d1d9}.log span{color:#7396a6;margin-right:12px}#verdict{font-size:23px;font-weight:bold;margin:7px 0;letter-spacing:-.5px}.meter{margin:12px 0;background:#23313a;height:7px;position:relative}.meter:after{content:'';position:absolute;left:50%;height:15px;top:-4px;width:2px;background:white}#bar{height:100%;background:currentColor}#score{font:20px monospace}#alert{border-color:#655031}#alert.done{border-color:currentColor}#alert.done h2{color:currentColor}#outcome{margin-top:10px;color:#eef4fa;font:13px monospace}#scrub{width:100%;accent-color:var(--mint);margin:0;cursor:pointer}#bottom{display:flex;gap:18px;align-items:center;padding:12px 0}#bottom .mono{white-space:nowrap}footer{font:12px/1.55 Arial;letter-spacing:0;border-top:1px solid var(--line);padding:12px 0 22px}#stream{color:var(--mint)}.pad{padding:0 14px 12px}#scope{background:radial-gradient(ellipse,#122b30,transparent 70%)}.flash{animation:flash .65s ease-out}@keyframes flash{from{background:#304a46}to{background:#0d151b}}
+@media(max-width:940px){section{grid-template-columns:1fr 1fr}.wide{grid-row:1}#alert{grid-row:2;grid-column:2}.brand span{display:none}}
+@media(max-width:640px){section{display:flex;flex-direction:column}.wide{order:-2}#alert{order:-1}header{padding:10px 3vw}.brand{font-size:14px}.brand svg{width:30px}#clock{display:none}nav{margin:12px 0}.tools{gap:5px}button,select{padding:8px 6px;font-size:12px}.stats b{font-size:14px}.stats{padding:10px;gap:5px}small{font-size:10px}#trace{height:210px}#scope{height:235px}#bottom{position:sticky;bottom:0;background:#080d11;gap:8px}#bottom button{white-space:nowrap}h2{font-size:11px}#play{min-width:65px}.row{gap:4px}}
+</style>
+<header><div class=brand><svg width="37" height="33" viewBox="0 0 40 36" fill="none"><circle cx="20" cy="18" r="13" stroke="#6befce" stroke-width="2"/><ellipse cx="20" cy="18" rx="21" ry="5" transform="rotate(-35 20 18)" stroke="#6befce" stroke-width="1.5"/><circle cx="31" cy="6" r="3.4" fill="#ffb550"/></svg> KEPLER <span>/ &nbsp; MISSION CONTROL</span></div>
+<div class=tools><small class=mint><i class=led></i>Archive replay</small>&nbsp;<span class=mono id=clock></span></div></header>
+<main><nav><div><small class=amber>NeuralByAli &nbsp; / &nbsp; Exoplanet finder</small><h1 id=target></h1></div>
+<div class=tools><button id=prev aria-label="Previous target">←</button><select id=select aria-label="Target"></select><button id=next aria-label="Next target">→</button><button id=errors>Next error</button><button id=play>Pause</button></div></nav>
+<section>
+<article><div class=row><h2><i>01</i>Orbital phase</h2><small>schematic</small></div><canvas id=scope aria-label="Orbit phase dial, transit at zero"></canvas>
+<div class=stats><div><small>Period</small><b id=period></b></div><div><small>Duration</small><b id=duration></b></div><div><small>Phase</small><b class=amber id=phase></b></div></div></article>
+<article class=wide><div class=row><h2><i>02</i>Folded light curve</h2><button id=mode>Full orbit</button></div><canvas id=trace aria-label="Binned relative brightness versus time from event centre"></canvas>
+<div class=stats><div><small>Flux change</small><b id=flux class=mint></b></div><div><small>From centre</small><b id=offset></b></div><div><small>Scan</small><b id=scan class=amber></b></div></div></article>
+<article><div class=row><h2><i>03</i>Photometry</h2><small>Q2 / PDC</small></div><canvas id=raw aria-label="Kepler measurements in observation order"></canvas><div class=pad><div id=stream class=mono></div><p id=sample></p></div></article>
+<article><div class=row><h2><i>04</i>CNN activations</h2><small>12 × 64</small></div><canvas id=heat aria-label="First convolution layer after ReLU"></canvas><div class=pad><div class=mono id=layer></div><p>Brighter cells indicate stronger responses.</p></div></article>
+<article id=alert class=amber><div class=row><h2><i>05</i>Detection alert</h2><small id=state></small></div><div class=inner role=status><div id=verdict></div><div class=row><small>Planet score</small><b id=score></b></div><div class=meter><div id=bar></div></div><div class=row><small>0</small><small>0.5 threshold</small><small>1</small></div><div id=outcome></div></div></article>
+</section>
+<div id=bottom><span id=elapsed class=mono></span><input type=range id=scrub min=0 max=1000 aria-label="Replay position"><select id=speed aria-label="Playback speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select><button id=restart>Replay</button></div>
+<footer>Kepler Q2 • NASA Exoplanet Archive / MAST &nbsp;·&nbsp; Accelerated playback of historical observations. The lower trace shows individual measurements in time order. The upper trace combines repeated orbits centred on a known event. The CNN uses local and full-orbit views of the folded curve. Scores are uncalibrated. The phase dial illustrates timing only.</footer></main>
+<script>
+const rows=ROWS_HERE,W=WEIGHTS_HERE,$=id=>document.getElementById(id),sel=$('select'),mint='#64efcd',amber='#ffb550',muted='#90a8b5',grid='#203039';
+function infer(r){
+ function conv(x,n){return W[n+'.weight'].map((filters,j)=>x[0].map((_,i)=>{
+  let s=W[n+'.bias'][j];filters.forEach((f,k)=>f.forEach((v,m)=>s+=v*(x[k][i+m-2]||0)));return Math.max(0,s)}))}
+ const pool=x=>x.map(a=>a.filter((_,i)=>i%2===0).map((_,j)=>Math.max(a[j*2],a[j*2+1])));
+ const dense=(x,n)=>W[n+'.weight'].map((w,i)=>w.reduce((s,v,j)=>s+v*x[j],W[n+'.bias'][i]));
+ const heat=conv(r.views.map(a=>a.map(v=>Math.asinh(v/100))),0);
+ const hidden=dense(pool(conv(pool(heat),3)).flat(),7).map(v=>Math.max(0,v));
+ return {heat,p:1/(1+Math.exp(-dense(hidden,10)[0]))}
+}
+rows.forEach(r=>sel.add(new Option(r.name)));
+let r,res,full=false,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,u=0,last=0,ready=false;
+function surface(name){const el=$(name),w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio);
+ if(el.width!==w*d||el.height!==h*d){el.width=w*d;el.height=h*d}
+ const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);return [c,w,h]}
+function line(c,x,y,X,Y,color,width=1){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function dot(c,x,y,R,col,fill=true){c.beginPath();c.arc(x,y,R,0,7);if(fill){c.fillStyle=col;c.fill()}else{c.strokeStyle=col;c.lineWidth=1;c.stroke()}}
+function text(c,s,x,y,color=muted,align='left'){c.font='11px monospace';c.fillStyle=color;c.textAlign=align;c.fillText(s,x,y)}
+function dial(ph){
+ const [c,w,h]=surface('scope'),x=w/2,y=h/2,R=h*.37;
+ c.translate(x,y);for(let j=0;j<170;j++)dot(c,Math.sin(j*17)*w/2,Math.cos(j*3)*h/2,j%5===0?1:.55,'#759daa65');
+ for(let f of [.38,.68,1,1.13])dot(c,0,0,R*f,'#325058',false);
+ for(let i=0;i<120;i++){c.rotate(Math.PI/60);line(c,0,R,0,R*(i%5?1.03:1.08),i%5?'#42636c':'#94b4ba')}
+ line(c,-R*1.2,0,R*1.2,0,grid);line(c,0,-R*1.2,0,R*1.2,grid);
+ let a=ph*Math.PI*2-Math.PI/2,half=Math.PI*r.duration/24/r.period;
+ c.beginPath();c.arc(0,0,R,-Math.PI/2-half,-Math.PI/2+half);c.strokeStyle=amber;c.lineWidth=4;c.stroke();
+ for(let j=0;j<70;j++){c.beginPath();c.moveTo(0,0);c.arc(0,0,R,a-(j+1)*.014,a-j*.014);c.fillStyle='rgba(83,245,207,'+(.24*(1-j/70))+')';c.fill()}
+ let X=R*Math.cos(a),Y=R*Math.sin(a);line(c,0,0,X,Y,mint,1.5);
+ let glow=c.createRadialGradient(0,0,0,0,0,42);glow.addColorStop(0,'#fffad7');glow.addColorStop(.22,'#ffc052');glow.addColorStop(.3,'#fe9b3077');glow.addColorStop(1,'#e7810000');dot(c,0,0,42,glow);
+ dot(c,X,Y,10,mint,false);dot(c,X,Y,4,'white');text(c,'0.00',0,-R-17,amber,'center');text(c,'0.50',0,R+23,muted,'center');text(c,'0.25',R+18,4);text(c,'0.75',-R-18,4,muted,'right')
+}
+function trace(v,t,span){
+ const [c,w,h]=surface('trace'),l=w<420?52:72,b=h-35,A=w-l-22,hi=Math.max(...v,0),lo=Math.min(...v,0),Y=z=>38+(hi-z)*(b-50)/(hi-lo||1),X=i=>l+A*(i+.5)/64;
+ for(let j=0;j<=8;j++){let x=l+A*j/8;line(c,x,25,x,b,grid);if(j%2===0)text(c,((j-4)*span/4).toFixed(1),x,b+18,muted,'center')}
+ for(let i=0;i<=4;i++){let val=lo+(hi-lo)*i/4;line(c,l,Y(val),l+A,Y(val),grid);text(c,Math.round(val),l-7,Y(val)+4,muted,'right')}
+ text(c,'RELATIVE FLUX  /  PPM',l,16);text(c,'HOURS',l+A,16,muted,'right');
+ let d=A*r.duration/4/span;c.fillStyle='#ffae4510';c.fillRect(l+A/2-d,25,d*2,b-25);
+ c.setLineDash([3,5]);for(let s of [-1,1])line(c,l+A/2+s*d,25,l+A/2+s*d,b,'#ffb55080');c.setLineDash([]);
+ const px=l+A*t;let g=c.createLinearGradient(0,30,0,b);g.addColorStop(0,'#55dfc52b');g.addColorStop(1,'#55dfc500');
+ c.beginPath();v.forEach((z,i)=>c.lineTo(X(i),Y(z)));c.strokeStyle='#54747e';c.lineWidth=1.6;c.stroke();
+ c.save();c.beginPath();c.rect(l,20,A*t,b);c.clip();c.beginPath();v.forEach((z,i)=>c.lineTo(X(i),Y(z)));c.strokeStyle=mint;c.lineWidth=2;c.stroke();c.lineTo(X(63),b);c.lineTo(X(0),b);c.fillStyle=g;c.fill();v.forEach((z,i)=>dot(c,X(i),Y(z),1.8,mint));c.restore();
+ const k=Math.max(0,Math.min(63,t*64-.5)),i=Math.floor(k),z=v[i]+(v[Math.min(63,i+1)]-v[i])*(k-i);
+ let sweep=c.createLinearGradient(px-48,0,px,0);sweep.addColorStop(0,'#ffaa0000');sweep.addColorStop(1,'#ffaa0033');c.fillStyle=sweep;c.fillRect(px-48,25,48,b-25);line(c,px,25,px,b,amber,1.5);dot(c,px,Y(z),8,'#ffb55055');dot(c,px,Y(z),4,amber);
+ $('flux').textContent=Math.round(z).toLocaleString('en-US')+' ppm'
+}
+function telemetry(t){
+ const [c,w,h]=surface('raw'),n=r.time.length,end=180+Math.floor((n-180)*t),a=r.flux.slice(end-180,end),hi=Math.max(...a),lo=Math.min(...a);
+ for(let i=1;i<6;i++)line(c,15,h*i/6,w-15,h*i/6,grid);
+ for(let i=0;i<=10;i++)line(c,15+(w-30)*i/10,12,15+(w-30)*i/10,h-12,grid);
+ c.beginPath();a.forEach((z,i)=>{let x=15+i*(w-30)/179,y=14+(hi-z)*(h-28)/(hi-lo||1);if(i&&r.time[end-180+i]-r.time[end-181+i]>.04)c.moveTo(x,y);else c.lineTo(x,y)});c.strokeStyle='#86caff';c.lineWidth=1.3;c.stroke();
+ $('stream').textContent='BKJD '+r.time[end-1].toFixed(4)+'  /  '+Math.round(a[179])+' ppm';
+ $('sample').textContent='Sample '+end+' of '+n+' · 180-point window';
+ const [q,W,H]=surface('heat'),dx=(W-30)/64,dy=(H-26)/12,peak=Math.max(...res.heat.flat())||1;
+ res.heat.forEach((a,j)=>a.forEach((v,i)=>{let f=Math.sqrt(v/peak);q.fillStyle='rgb('+Math.round(16+f*96)+','+Math.round(38+f*214)+','+Math.round(48+f*164)+')';q.fillRect(15+i*dx,13+j*dy,dx-.7,dy-1)}));line(q,15+t*(W-30),10,15+t*(W-30),H-10,amber,1.6)
+}
+function paint(){
+ const t=Math.min(1,u/.72),span=full?r.period*12:Math.min(2*r.duration,12*r.period),offset=(2*t-1)*span,ph=offset/(r.period*24);
+ dial(ph);trace(r.views[+full],t,span);telemetry(t);
+ $('phase').textContent=((ph+1)%1).toFixed(3);$('offset').textContent=offset.toFixed(2)+' h';$('scan').textContent=Math.floor(t*100)+'%';
+ $('clock').textContent='T+ '+(u*12).toFixed(1)+' s';$('elapsed').textContent=(u*12).toFixed(1)+' / 12 s';$('scrub').value=u*1000;
+ const done=u>=.72,positive=res.p>=.5,match=positive===r.planet;
+ if(done!==ready){ready=done;$('alert').className=done?(match?'done mint':'done amber')+(run?' flash':''):'amber';
+ $('state').textContent=done?'Complete':'In progress';
+ $('verdict').textContent=done?(positive?'Planet signal':'False positive'):'Scanning signal…';
+ $('score').textContent=done?res.p.toFixed(3):'—';$('bar').style.width=(done?res.p*100:0)+'%';
+ $('outcome').textContent=done?(match?'Match':'Mismatch')+' / '+(r.planet?'Confirmed planet':'False positive'):'Awaiting scan completion';
+ $('layer').textContent=done?'CNN / Inference complete':'Layer 1 / ReLU response'}
+}
+function toggle(v){run=v;$('play').textContent=v?'Pause':'Play'}
+function loadTarget(){
+ r=rows[sel.selectedIndex];res=infer(r);ready=null;u=run?0:1;
+ $('target').textContent='KIC '+r.kic;$('period').textContent=r.period.toFixed(2)+' d';$('duration').textContent=r.duration.toFixed(2)+' h';paint()
+}
+function move(step,error=false){for(let i=0;i<rows.length;i++){sel.selectedIndex=(sel.selectedIndex+step+rows.length)%rows.length;let a=rows[sel.selectedIndex];if(!error||(a.ref>=.5)!==a.planet)break}loadTarget()}
+sel.onchange=loadTarget;$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);$('errors').onclick=()=>{toggle(false);move(1,true)};
+$('mode').onclick=()=>{full=!full;$('mode').textContent=full?'Close-up':'Full orbit';paint()};
+$('scrub').oninput=e=>{toggle(false);u=e.target.value/1000;paint()};
+$('restart').onclick=()=>{toggle(true);u=0;paint()};$('play').onclick=()=>{if(!run&&u>=1)u=0;toggle(!run);paint()};
+function frame(now){if(run&&now-last>=32){u+=Math.min(now-last,100)*Number($('speed').value)/12000;if(u>=1){u=1;toggle(false)}paint();last=now}requestAnimationFrame(frame)}
+window.onresize=paint;toggle(run);loadTarget();requestAnimationFrame(frame);
+</script></html>
